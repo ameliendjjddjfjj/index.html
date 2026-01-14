@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instinct - Serveur Discord</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff3366;
+            --secondary: #00ffcc;
+            --dark: #0a0a0f;
+            --darker: #050508;
+            --accent: #7b2cbf;
+            --text: #e8e8f0;
+            --text-dim: #9090a8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans', sans-serif;
+            background: var(--darker);
+            color: var(--text);
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(123, 44, 191, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 51, 102, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(0, 255, 204, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.03;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' /%3E%3C/svg%3E");
+            z-index: 1;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        header {
+            padding: 3rem 0;
+            position: relative;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 0 20px rgba(255, 51, 102, 0.5);
+            box-shadow: 0 10px 40px rgba(255, 51, 102, 0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -2px;
+            margin-bottom: 0.5rem;
+            animation: slideIn 0.8s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            animation: slideIn 0.8s ease-out 0.2s both;
+        }
+        
+        .hero {
+            background: linear-gradient(135deg, rgba(255, 51, 102, 0.1), rgba(123, 44, 191, 0.1));
+            border: 2px solid rgba(255, 51, 102, 0.2);
+            border-radius: 24px;
+            padding: 4rem 3rem;
+            margin: 3rem 0;
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.8s ease-out 0.4s both;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0, 255, 204, 0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--secondary);
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            color: var(--text);
+        }
+        
+        .stats {
+            display: flex;
+            gap: 3rem;
+            margin: 2rem 0;
+        }
+        
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .stat-info h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            color: var(--secondary);
+        }
+        
+        .stat-info p {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            margin: 0;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            padding: 1.2rem 3rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 51, 102, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .cta-button:hover::before {
+            left: 100%;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(255, 51, 102, 0.5);
+        }
+        
+        .topics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 4rem 0;
+        }
+        
+        .topic-card {
+            background: rgba(255, 51, 102, 0.05);
+            border: 2px solid rgba(255, 51, 102, 0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .topic-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .topic-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .topic-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            background: rgba(255, 51, 102, 0.1);
+        }
+        
+        .topic-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+        
+        .topic-card p {
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+        
+        .reviews-section {
+            margin: 5rem 0;
+        }
+        
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .review-form {
+            background: rgba(123, 44, 191, 0.1);
+            border: 2px solid rgba(123, 44, 191, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(10, 10, 15, 0.5);
+            border: 2px solid rgba(255, 51, 102, 0.2);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: 'Noto Sans', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        
+        .rating-input {
+            display: flex;
+            gap: 0.5rem;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+        }
+        
+        .rating-input input {
+            display: none;
+        }
+        
+        .rating-input label {
+            font-size: 2rem;
+            cursor: pointer;
+            color: rgba(255, 51, 102, 0.3);
+            transition: all 0.2s ease;
+        }
+        
+        .rating-input label:hover,
+        .rating-input label:hover ~ label,
+        .rating-input input:checked ~ label {
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+        
+        .submit-btn {
+            padding: 1rem 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 51, 102, 0.4);
+        }
+        
+        .reviews-list {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .review-card {
+            background: rgba(10, 10, 15, 0.5);
+            border: 2px solid rgba(0, 255, 204, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .review-author {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+        
+        .review-rating {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        
+        .review-text {
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        .review-date {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin-top: 0.5rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            margin-top: 5rem;
+            border-top: 2px solid rgba(255, 51, 102, 0.2);
+            color: var(--text-dim);
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero {
+                padding: 2rem 1.5rem;
+            }
+            
+            .hero h2 {
+                font-size: 1.8rem;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            
+            .topics {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grain"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="logo">I</div>
+                <div>
+                    <h1>INSTINCT</h1>
+                    <p class="subtitle">Votre communauté gaming & anime</p>
+                </div>
+            </div>
+        </header>
+        
+        <section class="hero">
+            <div class="hero-content">
+                <h2>Bienvenue dans la famille !</h2>
+                <p>Rejoignez une communauté passionnée où l'on discute d'animes, de jeux vidéo et de tout ce qui nous passionne. Ambiance détendue, membres actifs et conversations sans fin !</p>
+                
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <h3>13</h3>
+                            <p>Membres</p>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-icon">🎮</div>
+                        <div class="stat-info">
+                            <h3>24/7</h3>
+                            <p>Actif</p>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-icon">💬</div>
+                        <div class="stat-info">
+                            <h3>∞</h3>
+                            <p>Discussions</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <a href="https://discord.gg/ztUhTj2ZMG" class="cta-button" target="_blank">
+                    🚀 Rejoindre le serveur Discord
+                </a>
+            </div>
+        </section>
+        
+        <section class="topics">
+            <div class="topic-card">
+                <h3>🎮 Gaming</h3>
+                <p>Partagez vos parties, découvrez de nouveaux jeux et trouvez des coéquipiers pour vos sessions gaming !</p>
+            </div>
+            <div class="topic-card">
+                <h3>📺 Anime & Manga</h3>
+                <p>Discutez de vos séries préférées, recommandez des mangas et débattez des derniers épisodes !</p>
+            </div>
+            <div class="topic-card">
+                <h3>💭 Détente</h3>
+                <p>Salon chill pour parler de tout et de rien dans une ambiance conviviale et sans prise de tête.</p>
+            </div>
+            <div class="topic-card">
+                <h3>🎉 Events</h3>
+                <p>Participez à nos événements communautaires, concours et soirées gaming organisées régulièrement !</p>
+            </div>
+        </section>
+        
+        <section class="reviews-section">
+            <h2 class="section-title">Avis de la communauté</h2>
+            
+            <div class="review-form">
+                <h3 style="color: var(--secondary); margin-bottom: 1.5rem;">Laisser un avis</h3>
+                <form id="reviewForm">
+                    <div class="form-group">
+                        <label for="name">Pseudo</label>
+                        <input type="text" id="name" required placeholder="Ton pseudo...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Note</label>
+                        <div class="rating-input">
+                            <input type="radio" name="rating" value="5" id="star5" required>
+                            <label for="star5">★</label>
+                            <input type="radio" name="rating" value="4" id="star4">
+                            <label for="star4">★</label>
+                            <input type="radio" name="rating" value="3" id="star3">
+                            <label for="star3">★</label>
+                            <input type="radio" name="rating" value="2" id="star2">
+                            <label for="star2">★</label>
+                            <input type="radio" name="rating" value="1" id="star1">
+                            <label for="star1">★</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="comment">Commentaire</label>
+                        <textarea id="comment" required placeholder="Partage ton expérience sur le serveur..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Publier l'avis</button>
+                </form>
+            </div>
+            
+            <div class="reviews-list" id="reviewsList"></div>
+        </section>
+        
+        <footer>
+            <p>© 2026 Instinct Discord Community - Fait avec ❤️ pour les gamers et otakus</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Système d'avis avec stockage local
+        class ReviewSystem {
+            constructor() {
+                this.reviews = this.loadReviews();
+                this.init();
+            }
+            
+            init() {
+                this.displayReviews();
+                this.setupForm();
+            }
+            
+            loadReviews() {
+                const saved = localStorage.getItem('instinct_reviews');
+                return saved ? JSON.parse(saved) : [];
+            }
+            
+            saveReviews() {
+                localStorage.setItem('instinct_reviews', JSON.stringify(this.reviews));
+            }
+            
+            addReview(name, rating, comment) {
+                const review = {
+                    id: Date.now(),
+                    name: name,
+                    rating: parseInt(rating),
+                    comment: comment,
+                    date: new Date().toLocaleDateString('fr-FR')
+                };
+                
+                this.reviews.unshift(review);
+                this.saveReviews();
+                this.displayReviews();
+            }
+            
+            displayReviews() {
+                const container = document.getElementById('reviewsList');
+                
+                if (this.reviews.length === 0) {
+                    container.innerHTML = `
+                        <div style="text-align: center; padding: 3rem; color: var(--text-dim);">
+                            <p style="font-s
